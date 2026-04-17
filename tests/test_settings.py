@@ -27,3 +27,11 @@ def test_load_yaml_settings_rejects_non_mapping_root(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="YAML root must be a mapping"):
         load_yaml_settings(config_path)
+
+
+def test_load_yaml_settings_rejects_empty_file(tmp_path: Path) -> None:
+    config_path = tmp_path / "empty.yaml"
+    config_path.write_text("", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="YAML root must be a mapping"):
+        load_yaml_settings(config_path)
