@@ -61,3 +61,49 @@ def test_prepare_yolo_dataset_exports_images_labels_and_yaml(tmp_path: Path) -> 
     label_files = list((tmp_path / "processed" / "mdmfr" / "labels").rglob("*.txt"))
     assert len(label_files) == 2
     assert label_files[0].read_text(encoding="utf-8").split()[0] in {"0", "1"}
+
+
+def test_prepare_yolo_dataset_keeps_duplicate_basenames_separate(tmp_path: Path) -> None:
+    raw_root = tmp_path / "raw"
+    (raw_root / "mask").mkdir(parents=True)
+    (raw_root / "no_mask").mkdir(parents=True)
+    create_image(raw_root / "mask" / "shared.jpg")
+    create_image(raw_root / "mask" / "zzz.jpg")
+    create_image(raw_root / "no_mask" / "shared.jpg")
+    create_image(raw_root / "no_mask" / "zzz.jpg")
+
+    config = DatasetSourceConfig(
+        name="mdmfr",
+        raw_root=raw_root,
+        source_type="class_folders",
+        class_names=["mask", "no_mask"],
+        val_fraction=0.5,
+        split_seed=7,
+        detector="mtcnn",
+    )
+
+    def shuffle_duplicates_first(_self, records: list[tuple[Path, int]]) -> None:
+        records.sort(key=lambda record: record[0].name != "shared.jpg")
+
+    from yolo_continual_trainer.data import prepare as prepare_module
+
+    original_shuffle = prepare_module.random.Random.shuffle
+    prepare_module.random.Random.shuffle = shuffle_duplicates_first
+    try:
+        manifest = prepare_yolo_dataset(
+            config=config,
+            detector=StubDetector(),
+            output_root=tmp_path / "processed" / "mdmfr",
+            manifest_root=tmp_path / "manifests",
+        )
+    finally:
+        prepare_module.random.Random.shuffle = original_shuffle
+
+    val_images = sorted((tmp_path / "processed" / "mdmfr" / "images" / "val").iterdir())
+    val_labels = sorted((tmp_path / "processed" / "mdmfr" / "labels" / "val").iterdir())
+
+    assert len(manifest.val_images) == 2
+    assert len(val_images) == 2
+    assert len(val_labels) == 2
+    assert {path.name for path in val_images} == {"mask_shared.jpg", "no_mask_shared.jpg"}
+    assert {path.name for path in val_labels} == {"mask_shared.txt", "no_mask_shared.txt"}

@@ -79,6 +79,10 @@ def _image_size(image_path: Path) -> tuple[int, int]:
     raise ValueError(f"Unsupported image format: {image_path}")
 
 
+def _export_stem(class_name: str, image_path: Path) -> str:
+    return f"{class_name}_{image_path.stem}"
+
+
 def prepare_yolo_dataset(
     config: DatasetSourceConfig,
     detector: FaceBoxDetector,
@@ -119,8 +123,9 @@ def prepare_yolo_dataset(
                 skipped_images.append(str(image_path))
                 continue
 
-            target_image = image_dir / image_path.name
-            target_label = label_dir / f"{image_path.stem}.txt"
+            export_stem = _export_stem(config.class_names[class_index], image_path)
+            target_image = image_dir / f"{export_stem}{image_path.suffix}"
+            target_label = label_dir / f"{export_stem}.txt"
             shutil.copy2(image_path, target_image)
 
             width, height = _image_size(image_path)
