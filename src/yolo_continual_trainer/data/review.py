@@ -3,10 +3,14 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from yolo_continual_trainer.data.prepare import IMAGE_SUFFIXES
+
 
 def export_review_samples(processed_root: Path, output_dir: Path, sample_size: int) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
-    image_paths = sorted((processed_root / "images").rglob("*.jpg"))[:sample_size]
+    image_paths = sorted(
+        path for path in (processed_root / "images").rglob("*") if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
+    )[:sample_size]
     review_csv = output_dir / "review.csv"
 
     with review_csv.open("w", encoding="utf-8", newline="") as handle:
