@@ -13,6 +13,10 @@ class DatasetSourceConfig:
     detector: str
 
     def __post_init__(self) -> None:
+        if not self.raw_root.exists():
+            raise FileNotFoundError(f"raw_root does not exist: {self.raw_root}")
+        if not self.raw_root.is_dir():
+            raise NotADirectoryError(f"raw_root is not a directory: {self.raw_root}")
         if self.source_type != "class_folders":
             raise ValueError("Only 'class_folders' source_type is supported in v1")
         if self.class_names != ["mask", "no_mask"]:

@@ -11,6 +11,8 @@ def inspect_class_folder_dataset(config: DatasetSourceConfig) -> dict[str, objec
         class_dir = config.raw_root / class_name
         if not class_dir.exists():
             raise FileNotFoundError(f"Missing class directory: {class_dir}")
+        if not class_dir.is_dir():
+            raise NotADirectoryError(f"Class path is not a directory: {class_dir}")
 
         count = sum(
             1
