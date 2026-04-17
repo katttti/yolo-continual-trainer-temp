@@ -35,3 +35,10 @@ def test_load_yaml_settings_rejects_empty_file(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="YAML root must be a mapping"):
         load_yaml_settings(config_path)
+
+
+def test_load_yaml_settings_rejects_missing_file(tmp_path: Path) -> None:
+    config_path = tmp_path / "missing.yaml"
+
+    with pytest.raises(FileNotFoundError, match="Config file not found"):
+        load_yaml_settings(config_path)
