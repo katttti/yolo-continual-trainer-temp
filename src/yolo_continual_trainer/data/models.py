@@ -1,5 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -33,3 +34,6 @@ class DatasetManifest:
     val_images: list[str]
     skipped_images: list[str]
     detector_name: str
+
+    def as_json(self) -> dict[str, Any]:
+        return asdict(self)
