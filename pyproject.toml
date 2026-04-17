@@ -9,6 +9,8 @@ description = "Mask detection continual learning pipeline"
 requires-python = ">=3.11"
 dependencies = [
   "PyYAML>=6.0.2",
+  "Pillow>=10.0.0",
+  "facenet-pytorch>=2.6.0",
 ]
 
 [dependency-groups]

@@ -1,0 +1,24 @@
+from pathlib import Path
+
+from PIL import Image
+
+from yolo_continual_trainer.data.review import export_review_samples
+
+
+def test_export_review_samples_writes_csv_and_annotated_images(tmp_path: Path) -> None:
+    processed_root = tmp_path / "processed"
+    image_dir = processed_root / "images" / "train"
+    label_dir = processed_root / "labels" / "train"
+    image_dir.mkdir(parents=True)
+    label_dir.mkdir(parents=True)
+
+    image_path = image_dir / "sample.jpg"
+    Image.new("RGB", (100, 100), color="white").save(image_path)
+    (label_dir / "sample.txt").write_text("0 0.500000 0.500000 0.400000 0.400000\n", encoding="utf-8")
+
+    output_dir = tmp_path / "review"
+    review_csv = export_review_samples(processed_root=processed_root, output_dir=output_dir, sample_size=1)
+
+    assert review_csv.exists()
+    assert review_csv.read_text(encoding="utf-8").splitlines()[0] == "image,label,accepted,notes"
+    assert len(list(output_dir.glob("*.jpg"))) == 1
