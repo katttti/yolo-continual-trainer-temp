@@ -4,16 +4,28 @@ from pathlib import Path
 
 import yaml
 
+from yolo_continual_trainer.data.prepare import IMAGE_SUFFIXES
+
+
+def _resolve_image_path(source_root: Path, split: str, stem: str) -> Path:
+    image_dir = source_root / "images" / split
+    for suffix in sorted(IMAGE_SUFFIXES):
+        candidate = image_dir / f"{stem}{suffix}"
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(f"Image not found for stem '{stem}' in {image_dir}")
+
 
 def _copy_example(source_root: Path, target_root: Path, split: str, stem: str) -> None:
     target_image_dir = target_root / "images" / split
     target_label_dir = target_root / "labels" / split
     target_image_dir.mkdir(parents=True, exist_ok=True)
     target_label_dir.mkdir(parents=True, exist_ok=True)
+    source_image = _resolve_image_path(source_root, split, stem)
 
     shutil.copy2(
-        source_root / "images" / split / f"{stem}.jpg",
-        target_image_dir / f"{stem}.jpg",
+        source_image,
+        target_image_dir / source_image.name,
     )
     shutil.copy2(
         source_root / "labels" / split / f"{stem}.txt",
@@ -31,9 +43,15 @@ def build_replay_dataset(
     merged_root.mkdir(parents=True, exist_ok=True)
 
     previous_stems = sorted(
-        path.stem for path in (previous_root / "images" / "train").glob("*.jpg")
+        path.stem
+        for path in (previous_root / "images" / "train").iterdir()
+        if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
     )
-    new_stems = sorted(path.stem for path in (new_root / "images" / "train").glob("*.jpg"))
+    new_stems = sorted(
+        path.stem
+        for path in (new_root / "images" / "train").iterdir()
+        if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
+    )
 
     replay_count = max(1, int(len(previous_stems) * replay_ratio))
     replay_stems = random.Random(split_seed).sample(
