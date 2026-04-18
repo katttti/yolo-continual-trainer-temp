@@ -1,0 +1,6 @@
+name: coco-retention
+image_root: data/raw/coco_retention/images
+max_images: 128
+layers:
+  - backbone.2
+  - backbone.4
