@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 from yolo_continual_trainer.data.inspect import inspect_class_folder_dataset
@@ -6,12 +7,19 @@ from yolo_continual_trainer.data.models import DatasetSourceConfig
 from yolo_continual_trainer.settings import load_yaml_settings
 
 
-def main() -> None:
-    config_path = Path("configs/data/mdmfr.yaml")
-    loaded = load_yaml_settings(config_path)
+def _resolve_repo_path(path_value: str | Path, repo_root: Path) -> Path:
+    path = Path(path_value)
+    if path.is_absolute():
+        return path
+    return repo_root / path
+
+
+def main(config_path: str = "configs/data/mdmfr.yaml") -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    loaded = load_yaml_settings(_resolve_repo_path(config_path, repo_root))
     source = DatasetSourceConfig(
         name=loaded["name"],
-        raw_root=Path(loaded["raw_root"]),
+        raw_root=_resolve_repo_path(loaded["raw_root"], repo_root),
         source_type=loaded["source_type"],
         class_names=loaded["class_names"],
         val_fraction=loaded["val_fraction"],
@@ -23,4 +31,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "configs/data/mdmfr.yaml")

@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 from yolo_continual_trainer.data.face_detector import MTCNNFaceDetector
@@ -7,11 +8,19 @@ from yolo_continual_trainer.data.review import export_review_samples
 from yolo_continual_trainer.settings import load_yaml_settings
 
 
-def main() -> None:
-    loaded = load_yaml_settings("configs/data/mdmfr.yaml")
+def _resolve_repo_path(path_value: str | Path, repo_root: Path) -> Path:
+    path = Path(path_value)
+    if path.is_absolute():
+        return path
+    return repo_root / path
+
+
+def main(config_path: str = "configs/data/mdmfr.yaml") -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    loaded = load_yaml_settings(_resolve_repo_path(config_path, repo_root))
     config = DatasetSourceConfig(
         name=loaded["name"],
-        raw_root=Path(loaded["raw_root"]),
+        raw_root=_resolve_repo_path(loaded["raw_root"], repo_root),
         source_type=loaded["source_type"],
         class_names=loaded["class_names"],
         val_fraction=loaded["val_fraction"],
@@ -20,8 +29,8 @@ def main() -> None:
     )
 
     detector = MTCNNFaceDetector(device=loaded.get("device", "cpu"))
-    processed_root = Path("data/processed") / config.name
-    manifest_root = Path("data/manifests")
+    processed_root = repo_root / "data/processed" / config.name
+    manifest_root = repo_root / "data/manifests"
     prepare_yolo_dataset(
         config=config,
         detector=detector,
@@ -30,10 +39,10 @@ def main() -> None:
     )
     export_review_samples(
         processed_root=processed_root,
-        output_dir=Path("runs/review") / config.name,
+        output_dir=repo_root / "runs/review" / config.name,
         sample_size=loaded.get("review_sample_size", 25),
     )
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "configs/data/mdmfr.yaml")
