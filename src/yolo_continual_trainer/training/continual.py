@@ -40,9 +40,14 @@ def train_continual(config: dict[str, Any], run_root: Path) -> dict[str, Any]:
         project=str(run_context.run_dir),
         name="train",
     )
+    train_save_dir = getattr(train_result, "save_dir", None)
+    if train_save_dir is not None:
+        results_csv_path = Path(train_save_dir) / "results.csv"
+        if results_csv_path.exists():
+            tracker.log_csv_metrics(results_csv_path)
     val_result = model.val()
 
-    tracker.log({"train/result": 1.0}, step=0)
+    tracker.log({"train/result": 1.0}, step=int(config["epochs"]) + 1)
     tracker.finish()
 
     return {

@@ -19,20 +19,23 @@ def export_review_samples(processed_root: Path, output_dir: Path, sample_size: i
 
         for image_path in image_paths:
             label_path = processed_root / "labels" / image_path.parent.name / f"{image_path.stem}.txt"
-            class_id, cx, cy, bw, bh = label_path.read_text(encoding="utf-8").split()
-
             image = Image.open(image_path).convert("RGB")
             draw = ImageDraw.Draw(image)
             width, height = image.size
-            box_width = float(bw) * width
-            box_height = float(bh) * height
-            center_x = float(cx) * width
-            center_y = float(cy) * height
-            x1 = center_x - box_width / 2
-            y1 = center_y - box_height / 2
-            x2 = center_x + box_width / 2
-            y2 = center_y + box_height / 2
-            draw.rectangle((x1, y1, x2, y2), outline="red", width=2)
+
+            for raw_line in label_path.read_text(encoding="utf-8").splitlines():
+                if not raw_line.strip():
+                    continue
+                _class_id, cx, cy, bw, bh = raw_line.split()
+                box_width = float(bw) * width
+                box_height = float(bh) * height
+                center_x = float(cx) * width
+                center_y = float(cy) * height
+                x1 = center_x - box_width / 2
+                y1 = center_y - box_height / 2
+                x2 = center_x + box_width / 2
+                y2 = center_y + box_height / 2
+                draw.rectangle((x1, y1, x2, y2), outline="red", width=2)
 
             annotated_path = output_dir / image_path.name
             image.save(annotated_path)

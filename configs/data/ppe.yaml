@@ -1,0 +1,14 @@
+name: ppe
+raw_root: data/raw/ppe
+raw_data_yaml: data/raw/ppe/data.yaml
+source_type: yolo_detection
+class_names:
+  - mask
+  - no_mask
+source_class_names:
+  - Mask
+  - NO-Mask
+val_fraction: 0.2
+split_seed: 13
+detector: existing_labels
+review_sample_size: 25

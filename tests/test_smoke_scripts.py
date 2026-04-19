@@ -18,6 +18,7 @@ def load_script_main(script_name: str):
 def test_all_expected_config_files_exist() -> None:
     assert Path("configs/data/mdmfr.yaml").exists()
     assert Path("configs/data/coco_retention.yaml").exists()
+    assert Path("configs/data/r2ppe.yaml").exists()
     assert Path("configs/train/baseline.yaml").exists()
     assert Path("configs/continual/replay.yaml").exists()
 
@@ -39,3 +40,14 @@ def test_scripts_accept_optional_config_paths() -> None:
     for main_fn, expected_default in expected_defaults.items():
         parameter = inspect.signature(main_fn).parameters["config_path"]
         assert parameter.default == expected_default
+
+
+def test_r2ppe_data_config_has_required_keys() -> None:
+    config = load_yaml_settings("configs/data/r2ppe.yaml")
+
+    assert config["source_type"] == "coco_detection"
+    assert config["class_names"] == ["mask", "no_mask"]
+    assert config["source_class_groups"] == [
+        ["Regular_Mask_Complete_rc", "N95_complete_nc"],
+        ["Mask_Absent_ma", "Mask_Incomplete_mi", "N95_Strap_s"],
+    ]

@@ -2,7 +2,10 @@ import json
 import sys
 from pathlib import Path
 
-from yolo_continual_trainer.data.inspect import inspect_class_folder_dataset
+from yolo_continual_trainer.data.inspect import (
+    inspect_class_folder_dataset,
+    inspect_yolo_detection_dataset,
+)
 from yolo_continual_trainer.data.models import DatasetSourceConfig
 from yolo_continual_trainer.settings import load_yaml_settings
 
@@ -25,8 +28,17 @@ def main(config_path: str = "configs/data/mdmfr.yaml") -> None:
         val_fraction=loaded["val_fraction"],
         split_seed=loaded["split_seed"],
         detector=loaded["detector"],
+        source_class_names=loaded.get("source_class_names"),
+        raw_data_yaml=(
+            _resolve_repo_path(loaded["raw_data_yaml"], repo_root)
+            if loaded.get("raw_data_yaml")
+            else None
+        ),
     )
-    report = inspect_class_folder_dataset(source)
+    if source.source_type == "class_folders":
+        report = inspect_class_folder_dataset(source)
+    else:
+        report = inspect_yolo_detection_dataset(source)
     print(json.dumps(report, indent=2))
 
 

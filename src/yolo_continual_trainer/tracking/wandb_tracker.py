@@ -1,3 +1,4 @@
+import csv
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,18 @@ class Tracker:
 
         if self.enabled and self.wandb_run is not None:
             self.wandb_run.log(metrics, step=step)
+
+    def log_csv_metrics(self, results_csv_path: Path) -> None:
+        with results_csv_path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            for row in reader:
+                step = int(float(row["epoch"]))
+                metrics = {
+                    key: float(value)
+                    for key, value in row.items()
+                    if key != "epoch"
+                }
+                self.log(metrics, step=step)
 
     def finish(self) -> None:
         if self.enabled and self.wandb_run is not None:

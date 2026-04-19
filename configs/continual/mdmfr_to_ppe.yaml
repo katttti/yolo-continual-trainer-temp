@@ -1,0 +1,12 @@
+project: mask-detection
+run_name: mdmfr-to-ppe-replay-step2
+weights: runs/checkpoints/mdmfr-baseline-best.pt
+previous_data_root: data/processed/mdmfr
+new_data_root: data/processed/ppe
+replay_ratio: 0.3
+split_seed: 13
+epochs: 30
+imgsz: 640
+batch: 16
+device: cuda:0
+wandb: true

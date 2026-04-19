@@ -1,0 +1,18 @@
+name: r2ppe
+raw_root: data/raw/r2ppe
+source_type: coco_detection
+class_names:
+  - mask
+  - no_mask
+source_class_groups:
+  -
+    - Regular_Mask_Complete_rc
+    - N95_complete_nc
+  -
+    - Mask_Absent_ma
+    - Mask_Incomplete_mi
+    - N95_Strap_s
+val_fraction: 0.2
+split_seed: 13
+detector: existing_annotations
+review_sample_size: 25

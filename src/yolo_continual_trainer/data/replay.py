@@ -1,3 +1,5 @@
+import errno
+import os
 import random
 import shutil
 from pathlib import Path
@@ -16,6 +18,20 @@ def _resolve_image_path(source_root: Path, split: str, stem: str) -> Path:
     raise FileNotFoundError(f"Image not found for stem '{stem}' in {image_dir}")
 
 
+def _materialize_example(source_path: Path, target_path: Path) -> None:
+    if target_path.exists() or target_path.is_symlink():
+        target_path.unlink()
+    try:
+        os.link(source_path, target_path)
+    except OSError as exc:
+        if exc.errno not in {errno.EXDEV, errno.EPERM, errno.EMLINK}:
+            raise
+        try:
+            target_path.symlink_to(source_path)
+        except OSError:
+            shutil.copy2(source_path, target_path)
+
+
 def _copy_example(source_root: Path, target_root: Path, split: str, stem: str) -> None:
     target_image_dir = target_root / "images" / split
     target_label_dir = target_root / "labels" / split
@@ -23,11 +39,11 @@ def _copy_example(source_root: Path, target_root: Path, split: str, stem: str) -
     target_label_dir.mkdir(parents=True, exist_ok=True)
     source_image = _resolve_image_path(source_root, split, stem)
 
-    shutil.copy2(
+    _materialize_example(
         source_image,
         target_image_dir / source_image.name,
     )
-    shutil.copy2(
+    _materialize_example(
         source_root / "labels" / split / f"{stem}.txt",
         target_label_dir / f"{stem}.txt",
     )

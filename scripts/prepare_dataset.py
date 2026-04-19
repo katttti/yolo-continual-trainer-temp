@@ -26,9 +26,18 @@ def main(config_path: str = "configs/data/mdmfr.yaml") -> None:
         val_fraction=loaded["val_fraction"],
         split_seed=loaded["split_seed"],
         detector=loaded["detector"],
+        source_class_names=loaded.get("source_class_names"),
+        source_class_groups=loaded.get("source_class_groups"),
+        raw_data_yaml=(
+            _resolve_repo_path(loaded["raw_data_yaml"], repo_root)
+            if loaded.get("raw_data_yaml")
+            else None
+        ),
     )
 
-    detector = MTCNNFaceDetector(device=loaded.get("device", "cpu"))
+    detector = None
+    if config.source_type == "class_folders":
+        detector = MTCNNFaceDetector(device=loaded.get("device", "cpu"))
     processed_root = repo_root / "data/processed" / config.name
     manifest_root = repo_root / "data/manifests"
     prepare_yolo_dataset(

@@ -1,0 +1,13 @@
+project: mask-detection
+run_name: mdmfr-to-ppe-to-r2ppe-replay-step3
+weights: runs/checkpoints/mdmfr-to-ppe-replay-step2-best.pt
+previous_data_root: runs/continual/20260418-174636-mdmfr-to-ppe-replay-step2/merged_dataset
+new_data_root: data/processed/r2ppe
+new_dataset_config: configs/data/r2ppe.yaml
+replay_ratio: 0.3
+split_seed: 13
+epochs: 30
+imgsz: 640
+batch: 16
+device: cuda:0
+wandb: true
